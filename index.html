@@ -63,6 +63,7 @@ input[type=email]{flex:1;min-width:0;width:100%;max-width:100%;flex-basis:220px;
 .cta .btn.main{background:#fff;color:#06394F}
 .cta .msg{color:#fff}
 footer{padding-block:28px;color:var(--muted);font-size:14px}
+.plan-call{display:inline-block;margin-left:14px;font-weight:600;color:var(--blue)}
 @media(max-width:560px){.links a:not(.btn){display:none}}
 </style></head><body>
 
@@ -119,11 +120,11 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
 
 <section id="pricing" class="wrap sec">
   <h2>Simple pricing</h2>
-  <p class="muted">One-time setup plus a monthly fee. Prices in USD.</p>
+  <p class="muted">One-time setup plus a monthly fee. Prices in USD.<span id="paynote" hidden> Your setup fee and first month are charged when you sign up, then the monthly fee renews each month until you cancel.</span></p>
   <div class="grid">
-    <div class="tile"><h3>Starter</h3><div class="price">$85<small>/mo</small></div><p>$299 one-time setup</p><ul><li>Branded booking page</li><li>Automatic reminders</li><li>Email support</li></ul><a class="btn" href="#call">Book a call</a></div>
-    <div class="tile hot"><span class="tag">Most popular</span><h3>Standard</h3><div class="price">$150<small>/mo</small></div><p>$449 one-time setup</p><ul><li>Everything in Starter</li><li>24/7 WhatsApp assistant</li><li>Waitlist and no-show reduction</li><li>Lapsed-client re-engagement</li></ul><a class="btn green" href="#call">Book a call</a></div>
-    <div class="tile"><h3>Premium</h3><div class="price">$225<small>/mo</small></div><p>$699 one-time setup</p><ul><li>Everything in Standard</li><li>Weekly AI insights</li><li>Automated review requests</li><li>Priority support</li></ul><a class="btn" href="#call">Book a call</a></div>
+    <div class="tile"><h3>Starter</h3><div class="price">$85<small>/mo</small></div><p>$299 one-time setup</p><ul><li>Branded booking page</li><li>Automatic reminders</li><li>Email support</li></ul><a class="btn" data-plan="starter" href="#call">Book a call</a></div>
+    <div class="tile hot"><span class="tag">Most popular</span><h3>Standard</h3><div class="price">$150<small>/mo</small></div><p>$449 one-time setup</p><ul><li>Everything in Starter</li><li>24/7 WhatsApp assistant</li><li>Waitlist and no-show reduction</li><li>Lapsed-client re-engagement</li></ul><a class="btn green" data-plan="standard" href="#call">Book a call</a></div>
+    <div class="tile"><h3>Premium</h3><div class="price">$225<small>/mo</small></div><p>$699 one-time setup</p><ul><li>Everything in Standard</li><li>Weekly AI insights</li><li>Automated review requests</li><li>Priority support</li></ul><a class="btn" data-plan="premium" href="#call">Book a call</a></div>
   </div>
 </section>
 
@@ -136,6 +137,7 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
 
 <footer class="wrap">© 2026 BreezyBook · www.breezybookme.com</footer>
 
+<script src="/stripe-links.js"></script>
 <script>
 document.querySelectorAll("[data-form]").forEach(function(f){
   f.addEventListener("submit",function(e){
@@ -152,4 +154,16 @@ document.querySelectorAll("[data-copy]").forEach(function(b){
     try{navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Copied"},function(){b.textContent="Select and copy"})}catch(e){b.textContent="Select and copy"}
   });
 });
+// Stripe checkout: a plan button becomes "Get started" once stripe-links.js has its Payment Link.
+// Without a valid link it stays "Book a call". Test links are ignored on the live domain.
+(function(){
+  var links=window.STRIPE_LINKS||{}, live=/(^|\.)breezybookme\.com$/.test(location.hostname), any=false;
+  document.querySelectorAll("[data-plan]").forEach(function(a){
+    var url=links[a.dataset.plan]||"";
+    if(!/^https:\/\/buy\.stripe\.com\/\w+$/.test(url)||(live&&url.indexOf("/test_")>-1))return;
+    any=true; a.href=url; a.textContent="Get started";
+    var c=document.createElement("a"); c.className="plan-call"; c.href="#call"; c.textContent="Book a call"; a.after(c);
+  });
+  if(any)document.getElementById("paynote").hidden=false;
+})();
 </script></body></html>
