@@ -63,7 +63,8 @@ input[type=email]{flex:1;min-width:0;width:100%;max-width:100%;flex-basis:220px;
 .cta .btn.main{background:#fff;color:#06394F}
 .cta .msg{color:#fff}
 footer{padding-block:28px;color:var(--muted);font-size:14px}
-.plan-call{display:inline-block;margin-left:14px;font-weight:600;color:var(--blue)}
+.tile button.btn{margin-right:14px}
+.plan-call{display:inline-block;margin:8px 0;font-weight:600;color:var(--blue)}
 @media(max-width:560px){.links a:not(.btn){display:none}}
 </style></head><body>
 
@@ -137,7 +138,6 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
 
 <footer class="wrap">© 2026 BreezyBook · www.breezybookme.com</footer>
 
-<script src="/stripe-links.js"></script>
 <script>
 document.querySelectorAll("[data-form]").forEach(function(f){
   f.addEventListener("submit",function(e){
@@ -154,16 +154,25 @@ document.querySelectorAll("[data-copy]").forEach(function(b){
     try{navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Copied"},function(){b.textContent="Select and copy"})}catch(e){b.textContent="Select and copy"}
   });
 });
-// Stripe checkout: a plan button becomes "Get started" once stripe-links.js has its Payment Link.
-// Without a valid link it stays "Book a call". Test links are ignored on the live domain.
-(function(){
-  var links=window.STRIPE_LINKS||{}, live=/(^|\.)breezybookme\.com$/.test(location.hostname), any=false;
+// Stripe checkout: plan buttons become "Get started" once the checkout function says it is ready.
+// Until then, or if it can't be reached, they stay "Book a call".
+fetch("/.netlify/functions/checkout").then(function(r){return r.json()}).then(function(s){
+  if(!s.ready)return;
   document.querySelectorAll("[data-plan]").forEach(function(a){
-    var url=links[a.dataset.plan]||"";
-    if(!/^https:\/\/buy\.stripe\.com\/\w+$/.test(url)||(live&&url.indexOf("/test_")>-1))return;
-    any=true; a.href=url; a.textContent="Get started";
-    var c=document.createElement("a"); c.className="plan-call"; c.href="#call"; c.textContent="Book a call"; a.after(c);
+    var b=document.createElement("button"), c=document.createElement("a"), m=document.createElement("p");
+    b.type="button"; b.className=a.className; b.textContent="Get started";
+    c.className="plan-call"; c.href="#call"; c.textContent="Book a call";
+    m.className="msg"; m.setAttribute("role","status");
+    b.addEventListener("click",function(){
+      b.disabled=true; m.textContent="Opening secure checkout…";
+      fetch("/.netlify/functions/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:a.dataset.plan})})
+        .then(function(r){if(!r.ok)throw 0;return r.json()})
+        .then(function(d){location.href=d.url})
+        .catch(function(){b.disabled=false;m.textContent="Checkout didn't open. Please try again or book a call."});
+    });
+    window.addEventListener("pageshow",function(e){if(e.persisted){b.disabled=false;m.textContent=""}});
+    a.replaceWith(b,c,m);
   });
-  if(any)document.getElementById("paynote").hidden=false;
-})();
+  document.getElementById("paynote").hidden=false;
+}).catch(function(){});
 </script></body></html>
