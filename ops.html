@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Setup and weekly report - BreezyBook</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F1FAF9;--surface:#FFFFFF;--alt:#DFF3F0;--fg:#06293A;--muted:#3D6173;--line:#BFE0DC;--blue:#0A6FA8;--teal:#0A9E9A;--palm:#14774A;--warn:#A3470B;--on-accent:#FFFFFF;--head:'Bricolage Grotesque',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#04202B;--surface:#0A3042;--alt:#07293A;--fg:#E6F6F4;--muted:#9CC3CB;--line:#154559;--blue:#4BB4EA;--teal:#2CCBC4;--palm:#4DD08F;--warn:#FFB27A;--on-accent:#032029}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding:0 16px 64px}
+main,header{max-width:880px;margin:0 auto}
+header{padding-block:20px}
+.logo{font:700 22px var(--head);color:inherit;text-decoration:none}.logo span{color:var(--teal)}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:24px;margin-top:40px}h3{font-size:18px}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
+form{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+label{display:grid;gap:4px;font-weight:600;flex:1 1 200px;min-width:0}
+input,select{font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--muted);background:var(--bg);color:var(--fg);width:100%}
+button{font:600 16px var(--body);padding:12px 20px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:var(--on-accent);cursor:pointer}
+button.plain{background:transparent;color:var(--blue)}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+#msg{min-height:24px;margin:14px 0 0}#msg.error{color:var(--warn);font-weight:600}
+ul.checks{list-style:none;padding:6px 20px;margin:0}
+.checks li{display:grid;grid-template-columns:120px 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}
+.checks li:first-child{border-top:0}
+.state{font-weight:600}.state.ok{color:var(--palm)}.state.missing{color:var(--warn)}.state.unknown,.state.manual{color:var(--muted)}
+.checks p{margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 16px}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stats dt{color:var(--muted);font-size:14px}.stats dd{margin:0;font:700 28px var(--head)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 0;text-align:left;font-weight:400}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar{width:45%;padding-inline:10px}.bar span{display:block;height:10px;border-radius:5px;background:var(--teal)}
+@media(max-width:480px){.checks li{grid-template-columns:1fr}}
+</style></head><body>
+<header><a class="logo" href="/">Breezy<span>Book</span></a></header>
+<main>
+  <h1>Setup and weekly report</h1>
+  <p class="muted">Private page for the BreezyBook owner. It reads from SimplyBook.me and doesn't change anything there.</p>
+  <form id="form" class="card">
+    <label>Plan sold<select id="plan"><option value="starter">Starter</option><option value="standard" selected>Standard</option><option value="premium">Premium</option></select></label>
+    <label>Passphrase<input id="passphrase" type="password" autocomplete="current-password"></label>
+    <button type="submit">Check account</button>
+    <button type="button" class="plain" id="sample">Try with a sample salon</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <section id="out" hidden>
+    <h2 id="business"></h2>
+    <p class="muted" id="context"></p>
+    <h2>Setup check</h2>
+    <p id="tally"></p>
+    <ul class="checks card" id="checks"></ul>
+    <h2>Weekly report</h2>
+    <p class="muted" id="week"></p>
+    <dl class="stats" id="stats"></dl>
+    <div class="card" id="words"></div>
+    <div class="cols">
+      <div class="card"><h3>Bookings by day</h3><table id="days"></table></div>
+      <div class="card"><h3>Most booked</h3><table id="services"></table><h3 style="margin-top:20px">Time of day</h3><table id="times"></table></div>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  // Text only, so names from SimplyBook.me can never run as code.
+  const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+  const fill = (id, nodes) => $(id).replaceChildren(...nodes);
+  const date = (s) => new Date(`${s}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
+  const STATES = { ok: "Ready", missing: "To fix", unknown: "Couldn't tell", manual: "Check by hand" };
+  const row = (name, n, max) => {
+    const tr = el("tr"); const th = el("th", name); th.scope = "row"; tr.append(th);
+    if (max !== undefined) { const td = el("td", null, "bar"); const bar = el("span"); bar.style.width = `${max ? (n / max) * 100 : 0}%`; td.append(bar); tr.append(td); }
+    tr.append(el("td", n)); return tr;
+  };
+  const say = (text, error) => { $("msg").textContent = text; $("msg").className = error ? "error" : ""; };
+
+  function show(d) {
+    const r = d.report, count = (s) => d.checks.filter((c) => c.state === s).length;
+    $("business").textContent = d.business;
+    $("context").textContent = `${d.plan[0].toUpperCase()}${d.plan.slice(1)} plan. Times are in ${d.timeZone}.` + (d.sample ? " Everything below is made-up data." : "");
+    $("tally").textContent = `${count("ok")} ready, ${count("missing")} to fix, ${count("unknown") + count("manual")} to check yourself.`;
+    fill("checks", d.checks.map((c) => {
+      const li = el("li"), text = el("div"), label = el("p"); label.append(el("strong", c.label));
+      text.append(label, el("p", c.note, "muted")); li.append(el("span", STATES[c.state], `state ${c.state}`), text); return li;
+    }));
+    $("week").textContent = `${date(r.weekStart)} to ${date(r.weekEnd)}` + (d.complete ? "" : ". This account has too many bookings to read at once, so these numbers are incomplete.");
+    const stats = [["Confirmed", r.confirmed], ["Week before", r.previous], ["Cancelled", r.cancelled], ["Next 7 days", r.upcoming]];
+    if (r.pending) stats.push(["Awaiting approval", r.pending]);
+    if (r.value) stats.push([`List price total (${r.value.currency})`, r.value.amount.toLocaleString("en-US")]);
+    fill("stats", stats.map(([k, v]) => { const div = el("div"); div.append(el("dt", k), el("dd", v)); return div; }));
+    const words = r.summary.map((s) => el("p", s));
+    if (r.ideas.length) { const ul = el("ul"); r.ideas.forEach((s) => ul.append(el("li", s))); words.push(el("h3", "Ideas"), ul); }
+    fill("words", words);
+    const max = Math.max(...r.byDay.map((x) => x.bookings));
+    fill("days", r.byDay.map((x) => row(x.day, x.bookings, max)));
+    fill("services", r.topServices.length ? r.topServices.map((x) => row(x.name, x.bookings)) : [row("None", 0)]);
+    fill("times", Object.entries(r.times).map(([k, v]) => row(k, v)));
+    $("out").hidden = false;
+  }
+
+  async function run(sample) {
+    const buttons = document.querySelectorAll("button");
+    buttons.forEach((b) => (b.disabled = true));
+    $("out").hidden = true;
+    say(sample ? "Loading the sample..." : "Reading from SimplyBook.me. This can take a few seconds.");
+    try {
+      const res = await fetch("/.netlify/functions/ops", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: $("plan").value, sample, passphrase: sample ? undefined : $("passphrase").value }),
+      });
+      const data = await res.json().catch(() => ({ error: "No answer from the server. Try again." }));
+      if (!res.ok) return say(data.error || "Something went wrong.", true);
+      show(data); say("");
+    } catch (e) {
+      say("Couldn't load the report. Check your connection and try again.", true);
+    } finally {
+      buttons.forEach((b) => (b.disabled = false));
+    }
+  }
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); run(false); });
+  $("sample").addEventListener("click", () => run(true));
+})();
+</script></body></html>
