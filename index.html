@@ -63,6 +63,8 @@ input[type=email]{flex:1;min-width:0;width:100%;max-width:100%;flex-basis:220px;
 .cta .btn.main{background:#fff;color:#06394F}
 .cta .msg{color:#fff}
 footer{padding-block:28px;color:var(--muted);font-size:14px}
+.tile button.btn{margin-right:14px}
+.plan-call{display:inline-block;margin:8px 0;font-weight:600;color:var(--blue)}
 @media(max-width:560px){.links a:not(.btn){display:none}}
 </style></head><body>
 
@@ -119,11 +121,11 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
 
 <section id="pricing" class="wrap sec">
   <h2>Simple pricing</h2>
-  <p class="muted">One-time setup plus a monthly fee. Prices in USD.</p>
+  <p class="muted">One-time setup plus a monthly fee. Prices in USD.<span id="paynote" hidden> Your setup fee and first month are charged when you sign up, then the monthly fee renews each month until you cancel.</span></p>
   <div class="grid">
-    <div class="tile"><h3>Starter</h3><div class="price">$85<small>/mo</small></div><p>$299 one-time setup</p><ul><li>Branded booking page</li><li>Automatic reminders</li><li>Email support</li></ul><a class="btn" href="#call">Book a call</a></div>
-    <div class="tile hot"><span class="tag">Most popular</span><h3>Standard</h3><div class="price">$150<small>/mo</small></div><p>$449 one-time setup</p><ul><li>Everything in Starter</li><li>24/7 WhatsApp assistant</li><li>Waitlist and no-show reduction</li><li>Lapsed-client re-engagement</li></ul><a class="btn green" href="#call">Book a call</a></div>
-    <div class="tile"><h3>Premium</h3><div class="price">$225<small>/mo</small></div><p>$699 one-time setup</p><ul><li>Everything in Standard</li><li>Weekly AI insights</li><li>Automated review requests</li><li>Priority support</li></ul><a class="btn" href="#call">Book a call</a></div>
+    <div class="tile"><h3>Starter</h3><div class="price">$85<small>/mo</small></div><p>$299 one-time setup</p><ul><li>Branded booking page</li><li>Automatic reminders</li><li>Email support</li></ul><a class="btn" data-plan="starter" href="#call">Book a call</a></div>
+    <div class="tile hot"><span class="tag">Most popular</span><h3>Standard</h3><div class="price">$150<small>/mo</small></div><p>$449 one-time setup</p><ul><li>Everything in Starter</li><li>24/7 WhatsApp assistant</li><li>Waitlist and no-show reduction</li><li>Lapsed-client re-engagement</li></ul><a class="btn green" data-plan="standard" href="#call">Book a call</a></div>
+    <div class="tile"><h3>Premium</h3><div class="price">$225<small>/mo</small></div><p>$699 one-time setup</p><ul><li>Everything in Standard</li><li>Weekly AI insights</li><li>Automated review requests</li><li>Priority support</li></ul><a class="btn" data-plan="premium" href="#call">Book a call</a></div>
   </div>
 </section>
 
@@ -152,4 +154,25 @@ document.querySelectorAll("[data-copy]").forEach(function(b){
     try{navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent="Copied"},function(){b.textContent="Select and copy"})}catch(e){b.textContent="Select and copy"}
   });
 });
+// Stripe checkout: plan buttons become "Get started" once the checkout function says it is ready.
+// Until then, or if it can't be reached, they stay "Book a call".
+fetch("/.netlify/functions/checkout").then(function(r){return r.json()}).then(function(s){
+  if(!s.ready)return;
+  document.querySelectorAll("[data-plan]").forEach(function(a){
+    var b=document.createElement("button"), c=document.createElement("a"), m=document.createElement("p");
+    b.type="button"; b.className=a.className; b.textContent="Get started";
+    c.className="plan-call"; c.href="#call"; c.textContent="Book a call";
+    m.className="msg"; m.setAttribute("role","status");
+    b.addEventListener("click",function(){
+      b.disabled=true; m.textContent="Opening secure checkout…";
+      fetch("/.netlify/functions/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan:a.dataset.plan})})
+        .then(function(r){if(!r.ok)throw 0;return r.json()})
+        .then(function(d){location.href=d.url})
+        .catch(function(){b.disabled=false;m.textContent="Checkout didn't open. Please try again or book a call."});
+    });
+    window.addEventListener("pageshow",function(e){if(e.persisted){b.disabled=false;m.textContent=""}});
+    a.replaceWith(b,c,m);
+  });
+  document.getElementById("paynote").hidden=false;
+}).catch(function(){});
 </script></body></html>
