@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Tell us about your business and when suits you, and we'll arrange an intro call."><title>Book a call - BreezyBook</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F1FAF9;--surface:#FFFFFF;--fg:#06293A;--muted:#3D6173;--line:#BFE0DC;--blue:#0A6FA8;--teal:#0A9E9A;--on-accent:#FFFFFF;--warn:#A3470B;--head:'Bricolage Grotesque',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#04202B;--surface:#0A3042;--fg:#E6F6F4;--muted:#9CC3CB;--line:#154559;--blue:#4BB4EA;--teal:#2CCBC4;--on-accent:#032029;--warn:#FFB27A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+nav{border-bottom:1px solid var(--line);margin-inline:-16px;padding-inline:16px}
+.nav-in{max-width:1100px;height:64px;margin:0 auto;display:flex;align-items:center}
+.logo{font:700 22px var(--head);color:inherit;text-decoration:none}.logo span{color:var(--teal)}
+main{max-width:620px;margin:0 auto;padding-block:48px 64px}
+h1,h2{font-family:var(--head);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:24px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px}
+label{display:block;font-weight:600;margin-bottom:16px}
+label span{font-weight:400;color:var(--muted)}
+input,textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid var(--muted);background:var(--bg);color:var(--fg);font:inherit;font-weight:400}
+textarea{min-height:96px;resize:vertical}
+.btn{padding:13px 22px;border-radius:10px;border:0;font:600 16px var(--body);cursor:pointer;background:var(--blue);color:var(--on-accent)}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+a{color:var(--blue);font-weight:600}
+.small{font-size:14px;color:var(--muted);margin:16px 0 0}
+.error{color:var(--warn);font-weight:600;margin:12px 0 0}.error:empty{display:none}
+[hidden]{display:none}
+</style></head><body>
+<nav><div class="nav-in"><a class="logo" href="/">Breezy<span>Book</span></a></div></nav>
+<main>
+  <h1>Book a call</h1>
+  <p class="lead">Tell us a little about your business and when suits you. We'll get in touch to arrange a time.</p>
+
+  <form class="card" id="call-form" name="call-request" method="POST" data-netlify="true" netlify-honeypot="website">
+    <p hidden><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+    <label>Your name <input name="name" required maxlength="100" autocomplete="name"></label>
+    <label>Business name <input name="business" required maxlength="100" autocomplete="organization"></label>
+    <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+    <label>Phone or WhatsApp <span>(optional, with country code)</span> <input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+    <label>Good days and times to call <input name="times" required maxlength="200" placeholder="Weekday mornings, for example"></label>
+    <label>Anything you'd like to ask <span>(optional)</span> <textarea name="message" maxlength="2000"></textarea></label>
+    <button class="btn" type="submit">Request a call</button>
+    <p class="error" id="error" role="alert"></p>
+    <p class="small">We only use these details to arrange your call and answer your questions.</p>
+  </form>
+
+  <section class="card" id="done" tabindex="-1" hidden>
+    <h2>Thanks, we've got your request</h2>
+    <p>We'll get in touch to arrange a time.</p>
+    <a href="/">Back to BreezyBook</a>
+  </section>
+
+  <p class="small" id="email-us">Prefer email? Write to <a href="mailto:hello@breezybookme.com?subject=BreezyBook%20intro%20call">hello@breezybookme.com</a>.</p>
+</main>
+<script>
+(function(){
+  var form=document.getElementById("call-form"), error=document.getElementById("error");
+  // Netlify removes this attribute when it takes charge of the form. If it's still here,
+  // form detection is off and requests would be lost, so offer email instead.
+  if(form.hasAttribute("data-netlify")){
+    form.hidden=true;
+    document.querySelector(".lead").textContent="Email us your business name and a few times that suit you, and we'll arrange a call.";
+    document.getElementById("email-us").className="card";
+    return;
+  }
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var button=form.querySelector("button");
+    button.disabled=true; error.textContent="";
+    var data=new URLSearchParams(new FormData(form));
+    data.set("form-name","call-request");
+    fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:data.toString()})
+      .then(function(r){
+        if(!r.ok)throw 0;
+        var done=document.getElementById("done");
+        form.hidden=true; done.hidden=false; done.focus();
+      })
+      .catch(function(){
+        button.disabled=false;
+        error.textContent="Your request didn't send. Please try again, or email hello@breezybookme.com.";
+      });
+  });
+})();
+</script></body></html>
