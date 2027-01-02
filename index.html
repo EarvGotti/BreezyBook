@@ -70,7 +70,7 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
 
 <nav><div class="wrap nav-in">
   <span class="logo">Breezy<span>Book</span></span>
-  <div class="links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a class="btn sm" href="#call">Book a call</a></div>
+  <div class="links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a class="btn sm" href="/call.html">Book a call</a></div>
 </div></nav>
 
 <main class="wrap">
@@ -80,7 +80,7 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
     <h1>Your calendar fills up while you work, or sleep.</h1>
     <p class="lead">BreezyBook sets up and runs online booking and a WhatsApp assistant for your salon, studio or service business. You focus on clients. We handle the tech.</p>
     <form class="form" data-form><input type="email" id="email1" required placeholder="you@yourbusiness.com" aria-label="Email"><button class="btn green" type="submit">Get early access</button><p class="msg" role="status"></p></form>
-    <div class="callrow" id="call"><a class="link" href="mailto:hello@breezybookme.com?subject=BreezyBook%20intro%20call">Prefer to talk? Book an intro call →</a><span class="muted">hello@breezybookme.com</span><button class="copy" type="button" data-copy="hello@breezybookme.com">Copy</button></div>
+    <div class="callrow"><a class="link" href="/call.html">Prefer to talk? Book an intro call →</a><span class="muted">hello@breezybookme.com</span><button class="copy" type="button" data-copy="hello@breezybookme.com">Copy</button></div>
   </div>
   <div class="card">
     <h3>While you were closed</h3>
@@ -123,9 +123,9 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
   <h2>Simple pricing</h2>
   <p class="muted">One-time setup plus a monthly fee. Prices in USD.<span id="paynote" hidden> Your setup fee and first month are charged when you sign up, then the monthly fee renews each month until you cancel. <a href="/refunds.html">Refunds and cancellation</a></span></p>
   <div class="grid">
-    <div class="tile"><h3>Starter</h3><div class="price">$85<small>/mo</small></div><p>$299 one-time setup</p><ul><li>Branded booking page</li><li>Automatic reminders</li><li>Email support</li></ul><a class="btn" data-plan="starter" href="#call">Book a call</a></div>
-    <div class="tile hot"><span class="tag">Most popular</span><h3>Standard</h3><div class="price">$150<small>/mo</small></div><p>$449 one-time setup</p><ul><li>Everything in Starter</li><li>24/7 WhatsApp assistant</li><li>Waitlist and no-show reduction</li><li>Lapsed-client re-engagement</li></ul><a class="btn green" data-plan="standard" href="#call">Book a call</a></div>
-    <div class="tile"><h3>Premium</h3><div class="price">$225<small>/mo</small></div><p>$699 one-time setup</p><ul><li>Everything in Standard</li><li>Weekly AI insights</li><li>Automated review requests</li><li>Priority support</li></ul><a class="btn" data-plan="premium" href="#call">Book a call</a></div>
+    <div class="tile"><h3>Starter</h3><div class="price">$85<small>/mo</small></div><p>$299 one-time setup</p><ul><li>Branded booking page</li><li>Automatic reminders</li><li>Email support</li></ul><a class="btn" data-plan="starter" href="/call.html">Book a call</a></div>
+    <div class="tile hot"><span class="tag">Most popular</span><h3>Standard</h3><div class="price">$150<small>/mo</small></div><p>$449 one-time setup</p><ul><li>Everything in Starter</li><li>24/7 WhatsApp assistant</li><li>Waitlist and no-show reduction</li><li>Lapsed-client re-engagement</li></ul><a class="btn green" data-plan="standard" href="/call.html">Book a call</a></div>
+    <div class="tile"><h3>Premium</h3><div class="price">$225<small>/mo</small></div><p>$699 one-time setup</p><ul><li>Everything in Standard</li><li>Weekly AI insights</li><li>Automated review requests</li><li>Priority support</li></ul><a class="btn" data-plan="premium" href="/call.html">Book a call</a></div>
   </div>
 </section>
 
@@ -133,7 +133,7 @@ footer{padding-block:28px;color:var(--muted);font-size:14px}
   <h2>Ready for a calmer calendar?</h2>
   <p>Join the early-access list, or email us and we'll walk you through it.</p>
   <form class="form" data-form><input type="email" id="email2" required placeholder="you@yourbusiness.com" aria-label="Email"><button class="btn main" type="submit">Join the list</button><p class="msg" role="status"></p></form>
-  <a class="btn ghost" href="#call">Book a call</a>
+  <a class="btn ghost" href="/call.html">Book a call</a>
 </div></section>
 
 <footer class="wrap">© 2026 BreezyBook · www.breezybookme.com · <a href="/refunds.html">Refunds and cancellation</a></footer>
@@ -161,7 +161,7 @@ fetch("/.netlify/functions/checkout").then(function(r){return r.json()}).then(fu
   document.querySelectorAll("[data-plan]").forEach(function(a){
     var b=document.createElement("button"), c=document.createElement("a"), m=document.createElement("p");
     b.type="button"; b.className=a.className; b.textContent="Get started";
-    c.className="plan-call"; c.href="#call"; c.textContent="Book a call";
+    c.className="plan-call"; c.href="/call.html"; c.textContent="Book a call";
     m.className="msg"; m.setAttribute("role","status");
     b.addEventListener("click",function(){
       b.disabled=true; m.textContent="Opening secure checkout…";
